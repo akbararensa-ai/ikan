@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Denah Kelas Premium</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --primary-blue: #2563eb;
+            --dark-blue: #1e3a8a;
+            --boy-bg: #eff6ff;
+            --boy-text: #1d4ed8;
+            --girl-bg: #fff1f2;
+            --girl-text: #be123c;
+            --meja-border: #e2e8f0;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            margin: 0; 
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .header h1 { 
+            font-size: 18px; 
+            margin: 0; 
+            color: var(--dark-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-rolling {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .papan-tulis {
+            background: #334155;
+            color: white;
+            text-align: center;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .grid-denah {
+            display: grid;
+            grid-template-columns: 1fr 1fr 30px 1fr 1fr;
+            gap: 12px 6px;
+            align-items: center;
+        }
+
+        .meja-box {
+            background: #ffffff;
+            border: 1px solid var(--meja-border);
+            border-radius: 8px;
+            display: flex;
+            height: 52px;
+            padding: 3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .kursi {
+            flex: 1;
+            margin: 2px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .absen-tag { 
+            font-size: 8px; 
+            opacity: 0.6; 
+            margin-bottom: 1px;
+        }
+
+        .nama-tag { 
+            font-size: 9px; 
+            text-align: center; 
+            line-height: 1.1;
+            word-break: break-all;
+        }
+
+        /* Gender Specifics */
+        .L { background: var(--boy-bg); color: var(--boy-text); border: 1px solid #dbeafe; }
+        .P { background: var(--girl-bg); color: var(--girl-text); border: 1px solid #ffe4e6; }
+        .empty { border: 1px dashed #cbd5e1; background: #f8fafc; }
+        .ghost { visibility: hidden; }
+
+        .nomor-baris {
+            font-size: 12px;
+            font-weight: 800;
+            color: #94a3b8;
+            text-align: center;
+            background: #f1f5f9;
+            height: 30px;
+            width: 30px;
+            line-height: 30px;
+            border-radius: 50%;
+        }
+
+        .footer-info {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-around;
+            font-size: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="header">
+        <h1>Denah Kelas 10-A</h1>
+    </div>
+
+    <button class="btn-rolling" onclick="generateLayout()">🔄 ROLLING TEMPAT DUDUK</button>
+
+    <div class="papan-tulis">PAPAN TULIS</div>
+
+    <div id="layout-view" class="grid-denah">
+        </div>
+
+    <div class="footer-info">
+        <span style="color: var(--boy-text)">👨 DAERAH LAKI-LAKI</span>
+        <span style="color: var(--girl-text)">👩 DAERAH PEREMPUAN</span>
+    </div>
+</div>
+
+<script>
+    const database = [
+        {a: "01", n: "ADHWAA K.", g: "P"}, {a: "02", n: "ADITTIA A.", g: "L"},
+        {a: "03", n: "ADITYA R.", g: "L"}, {a: "04", n: "ALIFAH H.", g: "P"},
+        {a: "05", n: "AMANDA P.", g: "P"}, {a: "06", n: "ANJANI T.", g: "P"},
+        {a: "07", n: "ARENSA A.", g: "L"}, {a: "08", n: "ATHIEF M.", g: "L"},
+        {a: "09", n: "BINTANG D.", g: "P"}, {a: "10", n: "DIANDRA R.", g: "P"},
+        {a: "11", n: "FEBRINA W.", g: "P"}, {a: "12", n: "HIDAYATUL M.", g: "L"},
+        {a: "13", n: "HIPNI A.", g: "L"}, {a: "14", n: "INNA N.", g: "P"},
+        {a: "15", n: "INTAN O.", g: "P"}, {a: "16", n: "IRGIN A.", g: "P"},
+        {a: "17", n: "JULIANTI I.", g: "P"}, {a: "18", n: "KAYLA A.", g: "P"},
+        {a: "19", n: "M. RAFI A.", g: "L"}, {a: "20", n: "MAISSY F.", g: "P"},
+        {a: "21", n: "MARIA N.", g: "P"}, {a: "22", n: "MOHAMMAD R.", g: "L"},
+        {a: "23", n: "MUHAMAD A.", g: "L"}, {a: "24", n: "MUHAMAD R.", g: "L"},
+        {a: "25", n: "MUHAMAD S.", g: "L"}, {a: "26", n: "MUHAMMAD A.", g: "L"},
+        {a: "27", n: "MUHAMMAD A.", g: "L"}, {a: "28", n: "MUHAMMAD Y.", g: "L"},
+        {a: "29", n: "NAURA K.", g: "P"}, {a: "30", n: "NENG D.", g: "P"},
+        {a: "31", n: "NIJAR J.", g: "L"}, {a: "32", n: "NURTASYA S.", g: "P"},
+        {a: "33", n: "QISTI A.", g: "P"}, {a: "34", n: "RAIHAH G.", g: "P"},
+        {a: "35", n: "RAIHAN B.", g: "L"}, {a: "36", n: "RAVA A.", g: "L"},
+        {a: "37", n: "REYHAN", g: "L"}, {a: "38", n: "RIFQA A.", g: "P"},
+        {a: "39", n: "SHABRINA I.", g: "P"}, {a: "40", n: "SHALVIERA", g: "P"},
+        {a: "41", n: "SHIREEN A.", g: "P"}, {a: "42", n: "SILVANI", g: "P"},
+        {a: "43", n: "SITI U.", g: "P"}, {a: "44", n: "SULTON A.", g: "L"},
+        {a: "45", n: "VANIA N.", g: "P"}, {a: "46", n: "YOSSA F.", g: "L"}
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function generateLayout() {
+        const view = document.getElementById('layout-view');
+        view.innerHTML = "";
+        
+        let cewe = shuffleArray(database.filter(s => s.g === "P"));
+        let cowo = shuffleArray(database.filter(s => s.g === "L"));
+
+        let matrix = Array.from({length: 6}, () => Array(4).fill(null));
+
+        // Aturan Meja 3 (Indeks 2) & Meja 4 (Indeks 3)
+        for(let r=0; r<6; r++) {
+            matrix[r][2] = [cewe.shift(), cewe.shift()];
+            if(r < 5) matrix[r][3] = [cewe.shift(), cewe.shift()];
+        }
+
+        // Aturan Meja 2 (Indeks 1) - Peluapan Cewek
+        for(let r=0; r<6; r++) {
+            let k1 = (cewe.length > 0) ? cewe.shift() : (cowo.length > 0 ? cowo.shift() : null);
+            let k2 = (cewe.length > 0) ? cewe.shift() : (cowo.length > 0 ? cowo.shift() : null);
+            matrix[r][1] = [k1, k2];
+        }
+
+        // Aturan Meja 1 (Indeks 0)
+        for(let r=0; r<6; r++) {
+            matrix[r][0] = [cowo.shift() || null, cowo.shift() || null];
+        }
+
+        // Tampilkan HTML
+        for(let r=0; r<6; r++) {
+            for(let m=0; m<4; m++) {
+                if(m === 2) view.innerHTML += `<div class="nomor-baris">${r+1}</div>`;
+                
+                let sData = matrix[r][m];
+                let isGhost = (m === 3 && r === 5);
+                
+                let mejaDiv = document.createElement('div');
+                mejaDiv.className = `meja-box ${isGhost ? 'ghost' : ''}`;
+                
+                if(sData) {
+                    sData.forEach(s => {
+                        let kDiv = document.createElement('div');
+                        if(s) {
+                            kDiv.className = `kursi ${s.g}`;
+                            kDiv.innerHTML = `<span class="absen-tag">${s.a}</span><span class="nama-tag">${s.n}</span>`;
+                        } else {
+                            kDiv.className = `kursi empty`;
+                        }
+                        mejaDiv.appendChild(kDiv);
+                    });
+                }
+                view.innerHTML += mejaDiv.outerHTML;
+            }
+        }
+    }
+
+    generateLayout();
+</script>
+</body>
+</html>
